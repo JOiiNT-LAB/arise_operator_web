@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARISE operator</title>
+<style>
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #1d1f23; color: #e6e6e6; }
+  header { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: #26292e; }
+  h1 { font-size: 17px; margin: 0; flex: 1; }
+  #stop { font: bold 20px system-ui; color: #fff; background: #c62828; border: 0; border-radius: 6px;
+          padding: 10px 36px; cursor: pointer; }
+  #stop:focus-visible { outline: 3px solid #fff; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 12px; padding: 12px; }
+  figure { margin: 0 0 12px; }
+  figcaption { font-size: 13px; color: #a0a4ab; margin-bottom: 4px; }
+  figure img { width: 100%; max-width: 640px; background: #000; display: block; min-height: 120px; }
+  #chat { display: flex; flex-direction: column; height: calc(100vh - 170px); }
+  #log { flex: 1; overflow-y: auto; background: #15171a; border-radius: 6px; padding: 8px; }
+  #log p { margin: 0 0 6px; white-space: pre-wrap; }
+  .you { color: #8ab4f8; } .robot { color: #e6e6e6; } .progress { color: #c9a227; }
+  .error { color: #ef6c6c; } .stop { color: #ef6c6c; font-weight: bold; }
+  #sequence { padding: 8px 16px 0; }
+  #sequence h2 { font-size: 14px; font-weight: normal; color: #a0a4ab; margin: 0 0 6px; }
+  #steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+  .step { border: 2px solid #555; border-radius: 6px; padding: 6px 10px; background: #26292e; font-size: 13px; }
+  .step + .step::before { content: "\2192"; margin: 0 8px 0 -22px; color: #777; position: relative; }
+  .step + .step { margin-left: 22px; }
+  .step.done { border-color: #2e7d32; } .step.active { border-color: #f9a825; background: #3a3320; }
+  .step.failed { border-color: #c62828; background: #3a2020; } .step.stopped { border-color: #c62828; }
+  #seqstate.failed, #seqstate.stopped { color: #ef6c6c; } #seqstate.done { color: #66bb6a; }
+  #seqstate.running { color: #f9a825; }
+  form { display: flex; gap: 8px; margin-top: 8px; }
+  input { flex: 1; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid #444; background: #15171a; color: inherit; }
+  form button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 0; background: #3a6ea5; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ARISE operator</h1>
+  <button id="stop" title="Ferma la sequenza in corso">STOP</button>
+</header>
+<section id="sequence" aria-label="Sequenza del robot">
+  <h2>Sequenza: <span id="seqstate">non disponibile (generic_arm_controller non attivo?)</span></h2>
+  <div id="steps"></div>
+</section>
+<main>
+  <section>
+    <figure><figcaption>Telecamera</figcaption><img id="camera" alt="Immagine della telecamera"></figure>
+    <figure><figcaption>Ultima ricerca di object_locator (verde: tenuto, grigio: sotto soglia)</figcaption>
+      <img id="debug" alt="Ultima immagine vista dal modello"></figure>
+  </section>
+  <section id="chat" aria-label="Chat con il robot">
+    <div id="log" aria-live="polite"></div>
+    <form id="say">
+      <input id="text" autocomplete="off" placeholder="es. vedi il cubo rosso? / prendi il cubo rosso" aria-label="Messaggio">
+      <button>Invia</button>
+    </form>
+  </section>
+</main>
+<script>
+const log = document.getElementById('log');
+let seen = 0;
+
+// Each image asks for the next one when it has arrived: no request piles up on a slow link.
+function refresh(img, period) {
+  const next = () => setTimeout(() => { img.src = img.id + '.jpg?' + Date.now(); }, period);
+  img.onload = next;
+  img.onerror = next;
+  next();
+}
+refresh(document.getElementById('camera'), 100);
+refresh(document.getElementById('debug'), 500);
+
+async function poll() {
+  try {
+    const r = await fetch('/log?after=' + seen);
+    for (const [who, text] of (await r.json()).lines) {
+      const p = document.createElement('p');
+      p.className = who;
+      p.textContent = (who === 'you' ? '> ' : '') + text;
+      log.appendChild(p);
+      seen++;
+    }
+    log.scrollTop = log.scrollHeight;
+  } catch (e) { /* the node restarts: try again */ }
+  setTimeout(poll, 400);
+}
+poll();
+
+const STATES = { idle: 'salvata', running: 'in esecuzione', done: 'completata',
+                 failed: 'fallita', stopped: 'fermata' };
+let shown = '';
+async function pollSequence() {
+  try {
+    const s = await (await fetch('/sequence')).json();
+    const key = JSON.stringify(s);
+    if (s.state && key !== shown) {
+      shown = key;
+      const status = document.getElementById('seqstate');
+      status.className = s.state;
+      status.textContent = (STATES[s.state] || s.state) + (s.steps.length ? '' : ', vuota')
+        + (s.message ? ' \u2014 ' + s.message : '');
+      const steps = document.getElementById('steps');
+      steps.replaceChildren(...s.steps.map((text, i) => {
+        const box = document.createElement('div');
+        box.className = 'step ' + (
+          s.state === 'done' || (s.state !== 'idle' && i < s.current) ? 'done'
+          : i === s.current ? (s.state === 'running' ? 'active' : s.state) : '');
+        box.textContent = (i + 1) + ' ' + text;
+        return box;
+      }));
+    }
+  } catch (e) { /* the node restarts: try again */ }
+  setTimeout(pollSequence, 500);
+}
+pollSequence();
+
+document.getElementById('say').onsubmit = (e) => {
+  e.preventDefault();
+  const input = document.getElementById('text');
+  if (!input.value.trim()) return;
+  fetch('/say', { method: 'POST', body: JSON.stringify({ text: input.value }) });
+  input.value = '';
+};
+document.getElementById('stop').onclick = () => fetch('/stop', { method: 'POST' });
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arise_operator_web</name>
+  <version>0.1.0</version>
+  <description>Web page for the operator: camera, what object_locator saw, chat with the robot and STOP</description>
+  <maintainer email="leop94@live.com">Leandro Pitturelli</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <!-- Optional, not declared: llm_app_skill_msgs + std_skills (chat), generic_arm_interfaces
+       (sequence diagram). Without one, its panel says it is not available. -->
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -51,7 +51,7 @@ try:
 except ImportError:
     LlmApp = Meta = None
 try:
-    from generic_arm_interfaces.msg import SequenceState
+    from arise_arm_interfaces.msg import SequenceState
 except ImportError:
     SequenceState = None
 

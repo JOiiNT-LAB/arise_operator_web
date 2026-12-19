@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (arise-v2)
+
+- The chat uses the action type `arise_llm_app_msgs/action/LlmApp` (package renamed in `arise_llm_app`);
+  the action name `/skill/llm_app` is unchanged.
+
 ## Unreleased
 
 First version.

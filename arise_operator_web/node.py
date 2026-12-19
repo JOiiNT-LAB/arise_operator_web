@@ -46,7 +46,7 @@ from std_srvs.srv import Trigger
 
 # The interfaces of other modules are optional: without one its panel says so, the rest works.
 try:
-    from llm_app_skill_msgs.action import LlmApp
+    from arise_llm_app_msgs.action import LlmApp
     from std_skills.msg import Meta
 except ImportError:
     LlmApp = Meta = None
@@ -115,7 +115,7 @@ class OperatorWeb(Node):
     def say(self, text):
         self.add('you', text)
         if self._chat is None:
-            self.add('error', 'chat not available: llm_app_skill_msgs is not installed')
+            self.add('error', 'chat not available: arise_llm_app_msgs is not installed')
             return
         if not self._chat.server_is_ready():
             self.add('error', f"chat not available: no {self._value('chat_action')} (llm_app)")

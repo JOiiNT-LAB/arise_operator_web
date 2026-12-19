@@ -102,7 +102,7 @@ def test_starts_without_the_other_modules_interfaces(monkeypatch):
     import importlib
     import sys
     import arise_operator_web.node as node_module
-    for name in ('llm_app_skill_msgs.action', 'std_skills.msg', 'generic_arm_interfaces.msg'):
+    for name in ('arise_llm_app_msgs.action', 'std_skills.msg', 'generic_arm_interfaces.msg'):
         monkeypatch.setitem(sys.modules, name, None)  # None: importing it raises ImportError
     try:
         module = importlib.reload(node_module)

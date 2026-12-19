@@ -11,7 +11,7 @@ browser ── HTTP ──► operator_web ── /skill/llm_app (action) ──
 ```
 
 It needs only `sensor_msgs` and `std_srvs`. The interfaces of the other modules are optional:
-`llm_app_skill_msgs` + `std_skills` for the chat, `generic_arm_interfaces` for the sequence diagram.
+`arise_llm_app_msgs` + `std_skills` for the chat, `generic_arm_interfaces` for the sequence diagram.
 A module not installed or not running is reported in its panel; the rest of the page works.
 
 ## Use
@@ -31,7 +31,7 @@ The chat speaks as caller `web`: a command that needs a confirmation is confirme
 | `host`, `port` | `127.0.0.1`, `8080` | `0.0.0.0` opens the page to the network: anyone who reaches it can move the robot |
 | `camera_topic` | `/camera/camera/color/image_raw` | rgb8, bgr8, rgba8 or bgra8 |
 | `debug_topic` | `/object_locator/debug_image` | |
-| `chat_action` | `/skill/llm_app` | `llm_app_skill_msgs/action/LlmApp` |
+| `chat_action` | `/skill/llm_app` | `arise_llm_app_msgs/action/LlmApp` |
 | `stop_service` | `/stop_sequence` | `std_srvs/srv/Trigger` |
 | `sequence_topic` | `/sequence_state` | `generic_arm_interfaces/msg/SequenceState`: the diagram at the top |
 

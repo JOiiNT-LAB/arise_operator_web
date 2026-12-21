@@ -15,6 +15,9 @@
 """
 Operator web page: the camera, what object_locator saw, the chat with the robot and STOP.
 
+Texts for the operator published by any module on notice_topic (std_msgs/String, e.g. ARISE
+Ergo's posture alerts) appear in the chat log as 'notice' lines.
+
 The page has no control logic of its own: it calls the same interfaces as the terminal chat,
 so confirmations, limits and refusals stay where they are.
 
@@ -42,6 +45,7 @@ from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile
 from sensor_msgs.msg import Image
+from std_msgs.msg import String
 from std_srvs.srv import Trigger
 
 # The interfaces of other modules are optional: without one its panel says so, the rest works.
@@ -84,6 +88,7 @@ class OperatorWeb(Node):
         self.declare_parameter('chat_action', '/skill/llm_app')
         self.declare_parameter('stop_service', '/stop_sequence')
         self.declare_parameter('sequence_topic', '/sequence_state')
+        self.declare_parameter('notice_topic', '/operator_notice')
         self.images = {}  # 'camera' / 'debug' -> last message, encoded only when asked for
         self._lines, self._lock = [], threading.Lock()
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -94,6 +99,8 @@ class OperatorWeb(Node):
         if SequenceState is not None:
             self.create_subscription(SequenceState, self._value('sequence_topic'),
                                      self._on_sequence, latched)
+        self.create_subscription(String, self._value('notice_topic'),
+                                 lambda msg: self.add('notice', msg.data), 10)
         self._chat = LlmApp and ActionClient(self, LlmApp, self._value('chat_action'))
         self._stop = self.create_client(Trigger, self._value('stop_service'))
 

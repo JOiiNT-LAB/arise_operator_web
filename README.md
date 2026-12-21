@@ -8,9 +8,10 @@ chat, so confirmations, limits and refusals stay where they are.
 browser ── HTTP ──► operator_web ── /skill/llm_app (action) ──► llm_app ──► robot skills
                                  ── /stop_sequence (Trigger) ──► arm controller
                                  ◄─ camera image, /object_locator/debug_image, /sequence_state
+                                 ◄─ /operator_notice (std_msgs/String) from any module
 ```
 
-It needs only `sensor_msgs` and `std_srvs`. The interfaces of the other modules are optional:
+It needs only `sensor_msgs`, `std_msgs` and `std_srvs`. The interfaces of the other modules are optional:
 `arise_llm_app_msgs` + `std_skills` for the chat, `arise_arm_interfaces` for the sequence diagram.
 A module not installed or not running is reported in its panel; the rest of the page works.
 
@@ -34,6 +35,7 @@ The chat speaks as caller `web`: a command that needs a confirmation is confirme
 | `chat_action` | `/skill/llm_app` | `arise_llm_app_msgs/action/LlmApp` |
 | `stop_service` | `/stop_sequence` | `std_srvs/srv/Trigger` |
 | `sequence_topic` | `/sequence_state` | `arise_arm_interfaces/msg/SequenceState`: the diagram at the top |
+| `notice_topic` | `/operator_notice` | `std_msgs/msg/String`: texts for the operator from any module (e.g. ARISE Ergo's posture alerts), shown in the chat log |
 
 The STOP button stops the running sequence through the controller. It is not an emergency stop:
 keep the robot's own emergency button within reach.

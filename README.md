@@ -22,7 +22,12 @@ colcon build --packages-up-to arise_operator_web
 ros2 launch arise_operator_web arise_operator_web.launch.py
 ```
 
-Then open http://127.0.0.1:8080. With the ROS 2 Arise stack: `bringup.launch.py ... enable_web:=true`.
+Then open http://127.0.0.1:8080. With the ROS 2 Arise stack: `bringup.launch.py ... enable_web:=true`: there the page
+shows the ArUco result image (`/aruco_single/result`, or `/aruco_markers/result` with `marker_ids`), so the
+operator sees the marker box and the marker search stays on without an image viewer.
+
+The launch file takes `host`, `port`, `use_sim_time` and `camera_topic`; the other parameters below are set
+with `--ros-args -p`.
 
 The chat speaks as caller `web`: a command that needs a confirmation is confirmed by answering "conferma" (or
 "sì") from the page within 15 s.

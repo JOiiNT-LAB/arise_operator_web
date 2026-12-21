@@ -23,6 +23,8 @@ ARGUMENTS = {
     'host': ('127.0.0.1', 'Address to listen on: 0.0.0.0 opens the page to the network'),
     'port': ('8080', 'Port of the page'),
     'use_sim_time': ('false', 'true in simulation'),
+    'camera_topic': ('/camera/camera/color/image_raw',
+                     'Image shown on the page; an ArUco result image also keeps the marker search on'),
 }
 
 
